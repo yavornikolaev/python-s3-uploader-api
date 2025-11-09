@@ -1,0 +1,49 @@
+# --- Python basics ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyw
+*.pdb
+
+# --- Virtual environments ---
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+
+# --- Logs & temp files ---
+*.log
+*.tmp
+*.bak
+*.swp
+*.DS_Store
+
+# --- AWS credentials or secrets ---
+.env
+*.pem
+*.key
+*.crt
+*.csr
+
+# --- VS Code ---
+.vscode/
+.settings/
+
+# --- Cache / build ---
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# --- OS junk files ---
+Thumbs.db
+.DS_Store
+ehthumbs.db
+Icon?
+desktop.ini
+
+# --- Custom project paths ---
+upload.log
+__init__.pyc
