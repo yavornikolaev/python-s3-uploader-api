@@ -32,15 +32,6 @@ py -3 -m venv .venv
 pip install -r requirements.txt
 ```
 
-If you prefer the `python` command on Debian/Ubuntu you can install the compatibility package:
-
-```bash
-sudo apt update
-sudo apt install python-is-python3 python3-venv
-
-# then you can use `python -m venv .venv` as in older docs
-```
-
 2. Ensure AWS credentials are available (environment variables, `~/.aws/credentials` or instance role). Also set `BUCKET_NAME` if you want to override the default in `conf/config.py`.
 
 3. Run the app with uvicorn:
@@ -78,25 +69,24 @@ for f in files/*; do
 done
 ```
 
-If you'd rather use Python, there's a small helper `upload_dir.py` that sends all files in `files/` in one multipart request. Install `requests` and run:
+If you'd rather use Python, there's a small helper `upload_dir.py` that sends all files in `files/` in one multipart request. Install dependencies and run:
 
-```
+```bash
 pip install -r requirements.txt
 python upload_dir.py
 ```
 
 Python client details
 
-The helper script is `upload_dir.py` located at the repository root (`/home/b5zerk/devops/Python/upload_dir.py`). It posts all regular files from the `files/` folder as a single multipart/form-data request using the `files` field name.
+The helper script is `upload_dir.py` located at the repository root. It posts all regular files from the `files/` folder (relative to the repository root or the directory you specify with --dir) as a single multipart/form-data request using the `files` field name.
 
-Usage:
+Usage (run from the repository root):
 
 ```bash
-# from repo root
 python upload_dir.py
 ```
 
-You can also edit `upload_dir.py` to change the target URL (default is `http://localhost:8000/upload`) or add AWS credentials handling if you want the script to run remotely.
+You can also edit `upload_dir.py` or pass command-line flags to change the target URL (default is `http://localhost:8000/upload`), prefix, bucket, recursion behavior or add AWS credentials handling if you want the script to run remotely.
 
 Directory upload (browser)
 
@@ -136,6 +126,19 @@ Docker build & run:
 docker build -t s3-upload-api .
 docker run -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e BUCKET_NAME=your-bucket -p 8000:8000 s3-upload-api
 ```
+
+Mounting a host `files/` directory (recommended)
+
+The image no longer copies your local `files/` folder into the image. If you need the container to access a host directory at runtime (for example to use `upload_dir.py` from inside the container or let the container read files), mount it when running the container:
+
+```bash
+docker run \
+	-e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e BUCKET_NAME=your-bucket \
+	-v "$(pwd)/files:/app/files:ro" \
+	-p 8000:8000 s3-upload-api
+```
+
+Use `:ro` to mount read-only; omit it if the container must write to the folder.
 
 Notes:
 - I intentionally did not modify the original `s3_upload.py`. The API uses a new `uploader.py` module to avoid running uploads on import.
