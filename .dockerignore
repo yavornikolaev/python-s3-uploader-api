@@ -1,0 +1,10 @@
+env
+__pycache__/
+.git
+*.pyc
+*.pyo
+*.pyd
+*.swp
+venv
+build
+dist

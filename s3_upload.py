@@ -32,10 +32,9 @@ def upload_files(bucket_name, file_dir, files):
     for file in files:
         try:
             full_path = os.path.join(file_dir, file)
-            logger.info(f"Uploading {file}...")
             with open(full_path, 'rb') as data:
                 s3_resource.Bucket(bucket_name).put_object(Key=file, Body=data)
-            logger.info(f"{file} uploaded successfully ✅")
+            logger.info(f"{file} uploaded successfully")
 
         except FileNotFoundError as error:
                 logger.error(f"{file} not found: {error}")
@@ -48,4 +47,4 @@ def upload_files(bucket_name, file_dir, files):
 if bucket_exists(bucket_name):
     upload_files(bucket_name, file_dir, files)
 else:
-    logger.error(f"Bucket '{bucket_name}' does not exist ❌")
+    logger.error(f"Bucket '{bucket_name}' does not exist ")
